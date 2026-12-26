@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>StatTracker</AssemblyName>
+    <RootNamespace>StatTracker</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The game scans .json files for mod manifests: do not add another one. -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Folder holding sts2.dll and 0Harmony.dll. Override with -p:GameDir=... -->
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildThisFileDirectory)../tmp</GameDir>
+    <!-- sts2.dll is built for one CPU type, the mod for any: harmless here. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3270</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <!-- Private=false: the game already ships these, never copy them next to the mod. -->
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(GameDir)/sts2.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)/0Harmony.dll" Private="false" />
+    <None Include="StatTracker.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
