@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace StatTracker;
@@ -15,7 +16,10 @@ namespace StatTracker;
 [HarmonyPatch(typeof(Hook), nameof(Hook.BeforeCombatStart))]
 internal static class CombatStartPatch
 {
-    private static void Prefix() => ModEntry.Safely(() => "COMBAT START");
+    // The seed tells tools/bridge.py whether this is still the same run.
+    private static void Prefix(IRunState runState, ICombatState? combatState) => ModEntry.Safely(() =>
+        $"COMBAT START run={runState.Rng.StringSeed} ascension={runState.AscensionLevel} floor={runState.TotalFloor} " +
+        $"encounter={combatState?.Encounter?.Id.Entry ?? "-"} players={string.Join(",", runState.Players.Select(Describe.Player))}");
 }
 
 [HarmonyPatch(typeof(Hook), nameof(Hook.AfterCombatEnd))]

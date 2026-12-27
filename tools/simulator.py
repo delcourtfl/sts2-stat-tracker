@@ -143,6 +143,17 @@ def make_handler(latest):
     return Handler
 
 
+def serve(latest, port, name):
+    """Serve the page until Ctrl+C."""
+    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(latest))
+    server.daemon_threads = True
+    print(f"{name} running on http://localhost:{port}/ (Ctrl+C to stop)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fake co-op game for the stat meter page")
     ap.add_argument("--players", type=int, default=4, choices=range(1, 5))
@@ -162,14 +173,8 @@ def main():
         while True:
             play_run(agg, PLAYERS[:args.players], step)
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(latest))
-    server.daemon_threads = True
     threading.Thread(target=play_forever, daemon=True).start()
-    print(f"Simulator running on http://localhost:{args.port}/ (Ctrl+C to stop)")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+    serve(latest, args.port, "Simulator")
 
 
 if __name__ == "__main__":
